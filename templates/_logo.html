@@ -1,0 +1,12 @@
+{% load static %}{% comment %}
+Shared ONETOUCH logo lockup.
+Usage: {% include "_logo.html" %}  or  {% include "_logo.html" with size="lg" %}
+Sizes: sm (navbar), md (default), lg (auth brand panel).
+The icon is a PLACEHOLDER mark: replace static/images/logo/onetouch-icon.svg with your real logo.
+{% endcomment %}<span class="logo logo-{{ size|default:'md' }}">
+  <img class="logo-icon" src="{% static 'images/logo/onetouch-icon.svg' %}" alt="ONETOUCH logo mark">
+  <span class="logo-text">
+    <span class="logo-word">ONETOUCH</span>
+    {% if size == "lg" %}<span class="logo-tag">Train &middot; Improve &middot; Progress</span>{% endif %}
+  </span>
+</span>

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Welcome Back{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/auth.css' %}">{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+
+{% block body %}
+<main class="auth-layout">
+  {% include "_auth_brand.html" %}
+
+  <section class="auth-panel">
+    <div class="auth-card">
+      <h1>Welcome Back</h1>
+      <p class="auth-sub">Login to continue your training.</p>
+
+      {% include "_messages.html" %}
+
+      <form method="post" class="auth-form" novalidate data-prevent-double-submit>
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-error">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+
+        {% include "_form_field.html" with field=form.email %}
+        {% include "_form_field.html" with field=form.password toggle=True %}
+
+        <div class="auth-row">
+          <label class="check" for="{{ form.remember_me.id_for_label }}">
+            {{ form.remember_me }}
+            <span>Remember me</span>
+          </label>
+          <a href="{% url 'accounts:forgot_password' %}" class="link-green">Forgot Password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Login</button>
+      </form>
+
+      <p class="auth-switch">Don't have an account? <a href="{% url 'accounts:signup' %}">Sign Up</a></p>
+    </div>
+  </section>
+</main>
+{% endblock %}
