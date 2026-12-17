@@ -1,0 +1,72 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}Drill Library{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/drills.css' %}">{% endblock %}
+{% block page_js %}<script src="{% static 'js/drills.js' %}" defer></script>{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Drill Library</h1>
+    <p class="page-sub">Explore drills by skill category.</p>
+  </div>
+  <div class="head-actions">
+    <a href="{% url 'training:builder' %}" class="btn btn-outline">
+      <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg> Session Builder
+    </a>
+  </div>
+</section>
+
+<form method="get" class="search-bar" role="search" action="{% url 'drills:library' %}">
+  {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
+  <label class="sr-only" for="drill-search">Search drills by name</label>
+  <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+  <input id="drill-search" type="search" name="q" value="{{ q }}" placeholder="Search drills by name" maxlength="80" autocomplete="off">
+  <button type="submit" class="btn btn-primary btn-sm">Search</button>
+</form>
+
+<nav class="chips" aria-label="Skill categories">
+  <a href="?{% if q %}q={{ q|urlencode }}{% endif %}" class="chip{% if not active_category %} is-active{% endif %}"{% if not active_category %} aria-current="true"{% endif %}>All</a>
+  {% for c in categories %}
+  <a href="?category={{ c.slug }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}" class="chip{% if active_category and active_category.pk == c.pk %} is-active{% endif %}"{% if active_category and active_category.pk == c.pk %} aria-current="true"{% endif %}>{{ c.name }}</a>
+  {% endfor %}
+</nav>
+
+<p class="result-count" role="status">
+  {% if total %}Showing {{ page.start_index }}&ndash;{{ page.end_index }} of {{ total }} drill{{ total|pluralize }}{% else %}No drills found{% endif %}{% if q %} for &ldquo;{{ q }}&rdquo;{% endif %}{% if active_category %} in {{ active_category.name }}{% endif %}.
+  {% if has_filters %}<a href="{% url 'drills:library' %}" class="card-link">Clear filters</a>{% endif %}
+</p>
+
+{% if page.object_list %}
+<div class="drill-grid">
+  {% for drill in page.object_list %}
+    {% include "_drill_card.html" with drill=drill next=request.get_full_path %}
+  {% endfor %}
+</div>
+
+{% if page.has_other_pages %}
+<nav class="pager" aria-label="Drill pages">
+  {% if page.has_previous %}<a class="btn btn-outline btn-sm" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn btn-outline btn-sm" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.next_page_number }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+
+{% else %}
+<div class="empty empty-large">
+  {% if has_filters %}
+    <p>No drills match your search.</p>
+    <p class="empty-hint">Try a different name or choose another category.</p>
+    <a href="{% url 'drills:library' %}" class="btn btn-outline btn-sm">Show all drills</a>
+  {% else %}
+    <p>No drills have been published yet.</p>
+    {% if user.is_staff %}
+    <p class="empty-hint">Run <code>python manage.py seed_drills</code> for sample drills, or add your own in the admin.</p>
+    <a href="{% url 'admin:drills_drill_add' %}" class="btn btn-primary btn-sm">Add a drill</a>
+    {% else %}
+    <p class="empty-hint">Check back soon.</p>
+    {% endif %}
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

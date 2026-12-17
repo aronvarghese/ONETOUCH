@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+Shared shell for every signed-in player page: sidebar, top bar, messages.
+Page templates extend this and fill: title, page_css, page_js, content.
+{% endcomment %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% block page_css %}{% endblock %}{% endblock %}
+{% block body_class %}app-body{% endblock %}
+
+{% block body %}
+{% include "_icons.html" %}
+<a href="#main" class="skip-link">Skip to content</a>
+
+<div class="app">
+  {% include "_sidebar.html" %}
+  <div class="app-backdrop" data-nav-backdrop hidden></div>
+
+  <div class="app-main">
+    <header class="topbar">
+      <button type="button" class="icon-btn menu-btn" data-nav-open aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+      <a href="{% url 'dashboard' %}" class="topbar-logo" aria-label="ONETOUCH dashboard">
+        {% include "_logo.html" with size="sm" %}
+      </a>
+      <div class="user-chip">
+        <span class="avatar" aria-hidden="true">{{ request.user.first_name|default:request.user.get_username|slice:":1"|upper }}</span>
+        <span class="user-name">{{ request.user.first_name|default:request.user.get_username }}</span>
+      </div>
+    </header>
+
+    <main class="page" id="main">
+      {% include "_messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/navigation.js' %}" defer></script>{% block page_js %}{% endblock %}{% endblock %}

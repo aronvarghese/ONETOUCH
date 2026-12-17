@@ -24,6 +24,8 @@ INSTALLED_APPS = [
     # Project apps
     "core",
     "accounts",
+    'drills',
+    'training',
 ]
 
 MIDDLEWARE = [

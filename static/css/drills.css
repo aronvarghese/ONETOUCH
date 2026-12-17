@@ -1,0 +1,136 @@
+/* ==========================================================================
+   ONETOUCH drills.css
+   Drill Library and Drill Details. (Custom Drill creation joins in Batch 4.)
+   Shared layout, cards and chips come from dashboard.css.
+   ========================================================================== */
+
+/* ---------- Search ---------- */
+.search-bar, .builder-search { position: relative; display: flex; align-items: center; gap: 10px; }
+.search-bar input, .builder-search input {
+  flex: 1; min-width: 0;
+  padding: 13px 14px 13px 42px;
+  background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--white); font: inherit; font-size: .95rem;
+}
+.search-bar input:focus, .builder-search input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+.search-bar input::placeholder, .builder-search input::placeholder { color: var(--text-muted); }
+.search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+.builder-search .search-icon { left: 14px; }
+.search-bar .search-icon { top: 50%; }
+
+.result-count { margin-bottom: 16px; color: var(--text-secondary); font-size: .85rem; }
+.result-count .card-link { margin-left: 8px; }
+
+/* ---------- Drill grid and cards ---------- */
+.drill-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 18px; }
+
+.drill-card {
+  position: relative; display: flex; flex-direction: column; min-width: 0;
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+.drill-card:hover { border-color: rgba(132,242,102,.55); box-shadow: 0 0 24px rgba(132,242,102,.1); transform: translateY(-2px); }
+
+.drill-thumb { position: relative; background: var(--bg-input); }
+.drill-thumb img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.drill-tag {
+  position: absolute; left: 10px; bottom: 10px;
+  padding: 4px 10px; background: rgba(11,17,26,.82); border: 1px solid var(--border);
+  border-radius: 999px; color: var(--green); font-size: .72rem; font-weight: 600;
+}
+.drill-tag-static { position: static; align-self: flex-start; padding: 6px 14px; font-size: .8rem; }
+
+.fav-form { position: absolute; top: 10px; right: 10px; z-index: 2; }
+.fav-btn {
+  display: grid; place-items: center; width: 40px; height: 40px; padding: 0;
+  background: rgba(11,17,26,.82); border: 1px solid var(--border); border-radius: 50%;
+  color: var(--white); cursor: pointer; transition: color .15s, border-color .15s, transform .15s;
+}
+.fav-btn:hover { border-color: var(--green); transform: scale(1.06); }
+.fav-btn:disabled { opacity: .6; }
+.fav-btn.is-fav { color: var(--green); border-color: var(--nav-active-border); }
+.fav-btn.is-fav .icon, .fav-wide.is-fav .icon { fill: currentColor; }
+
+.drill-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; flex: 1; }
+.drill-body h3 { font-size: 1.02rem; overflow-wrap: anywhere; }
+.drill-link::after { content: ""; position: absolute; inset: 0; z-index: 1; } /* whole card is clickable */
+.drill-link:hover { color: var(--green); }
+.drill-desc { color: var(--text-secondary); font-size: .86rem; }
+.drill-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: auto; padding-top: 4px; color: var(--text-secondary); font-size: .8rem; }
+.drill-meta li { display: inline-flex; align-items: center; gap: 6px; }
+.drill-meta .icon { width: 14px; height: 14px; }
+.drill-equip { display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: .78rem; overflow-wrap: anywhere; }
+.drill-equip .icon { width: 14px; height: 14px; }
+
+.difficulty { display: inline-flex; align-items: center; gap: 7px; }
+.dots { display: inline-flex; gap: 3px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
+.dot.on { background: var(--green); }
+
+.pager { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 28px; color: var(--text-secondary); font-size: .88rem; }
+
+/* ---------- Drill details ---------- */
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.detail-main { display: grid; gap: 18px; min-width: 0; }
+.detail-side { position: sticky; top: 84px; min-width: 0; }
+
+.video-card { background: #000; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.video-frame { position: relative; aspect-ratio: 16 / 9; }
+.video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-missing { display: grid; place-items: center; }
+.video-missing img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+.video-missing p { position: relative; padding: 10px 16px; background: rgba(11,17,26,.85); border: 1px solid var(--border); border-radius: 999px; font-size: .88rem; }
+
+.tabs { padding: 0; }
+.tab-list { display: flex; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.tab {
+  flex: none; padding: 14px 20px; background: none; border: 0; border-bottom: 2px solid transparent;
+  color: var(--text-secondary); font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer;
+}
+.tab:hover { color: var(--white); }
+.tab.is-active { color: var(--green); border-bottom-color: var(--green); }
+.tab-panel { padding: 20px; }
+.tab-panel[hidden] { display: none; }
+.tabs:not(.js-tabs) .tab-list { display: none; }
+.panel-title { margin-bottom: 12px; font-size: 1.05rem; }
+.tab-panel p + p { margin-top: 10px; }
+
+.steps { display: grid; gap: 12px; counter-reset: step; }
+.steps li { position: relative; padding-left: 40px; counter-increment: step; overflow-wrap: anywhere; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: 0;
+  width: 28px; height: 28px; display: grid; place-items: center;
+  background: var(--nav-active-bg); border: 1px solid var(--nav-active-border);
+  border-radius: 50%; color: var(--green); font-family: var(--font-heading); font-size: .8rem; font-weight: 800;
+}
+
+.safety-note { display: flex; gap: 10px; align-items: flex-start; color: var(--text-secondary); font-size: .9rem; }
+.safety-note .icon { margin-top: 2px; color: var(--green); }
+
+.side-title { margin-bottom: 14px; font-size: 1.05rem; }
+.detail-list { display: grid; gap: 0; margin: 0 0 18px; }
+.detail-list > div { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+.detail-list dt { color: var(--text-secondary); font-size: .88rem; }
+.detail-list dd { margin: 0; font-size: .9rem; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.equip-list { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.equip-list li { padding: 3px 10px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 999px; font-size: .78rem; font-weight: 500; }
+
+.add-form { display: grid; gap: 10px; margin-bottom: 10px; }
+.add-label { color: var(--text-secondary); font-size: .85rem; }
+.add-form select {
+  width: 100%; padding: 12px 14px; background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--white); font: inherit; font-size: .92rem;
+}
+.add-form select:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+.fav-wide.is-fav { color: var(--green); border-color: var(--nav-active-border); background: var(--nav-active-bg); }
+
+@media (max-width: 960px) {
+  .detail-grid { grid-template-columns: 1fr; }
+  .detail-side { position: static; }
+}
+
+@media (max-width: 520px) {
+  .search-bar .btn { padding-inline: 14px; }
+  .drill-grid { grid-template-columns: 1fr; }
+  .tab { padding: 12px 16px; }
+}

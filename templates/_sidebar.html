@@ -1,0 +1,41 @@
+{% comment %}
+Player sidebar. The active item comes from the URL name, so no extra context is needed.
+Links to screens that arrive in later batches are shown as disabled ("Soon") instead of pointing at routes that don't exist yet.
+When a later batch adds a screen, replace its <span class="nav-link is-disabled"> with an <a> like the ones below.
+{% endcomment %}{% with current=request.resolver_match.view_name %}
+<aside class="sidebar" id="sidebar" data-sidebar aria-label="Primary">
+  <div class="sidebar-top">
+    <a href="{% url 'dashboard' %}" class="sidebar-logo" aria-label="ONETOUCH dashboard">
+      {% include "_logo.html" with size="sm" %}
+    </a>
+    <button type="button" class="icon-btn sidebar-close" data-nav-close aria-label="Close menu">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+  </div>
+
+  <nav class="nav-list">
+    <a href="{% url 'dashboard' %}" class="nav-link{% if current == 'dashboard' %} is-active{% endif %}"{% if current == 'dashboard' %} aria-current="page"{% endif %}>
+      <svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>Dashboard</span>
+    </a>
+    <a href="{% url 'drills:library' %}" class="nav-link{% if current == 'drills:library' or current == 'drills:detail' %} is-active{% endif %}"{% if current == 'drills:library' or current == 'drills:detail' %} aria-current="page"{% endif %}>
+      <svg class="icon" aria-hidden="true"><use href="#i-ball"/></svg><span>Drill Library</span>
+    </a>
+    <a href="{% url 'training:builder' %}" class="nav-link{% if current == 'training:builder' or current == 'training:edit' %} is-active{% endif %}"{% if current == 'training:builder' or current == 'training:edit' %} aria-current="page"{% endif %}>
+      <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>Session Builder</span>
+    </a>
+
+    <span class="nav-link is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><span>My Sessions</span><em>Soon</em></span>
+    <span class="nav-link is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-bars"/></svg><span>Progress</span><em>Soon</em></span>
+    <span class="nav-link is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>History</span><em>Soon</em></span>
+    <span class="nav-link is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span>Calendar</span><em>Soon</em></span>
+    <span class="nav-link is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg><span>Goals</span><em>Soon</em></span>
+  </nav>
+
+  <form method="post" action="{% url 'accounts:logout' %}" class="sidebar-foot">
+    {% csrf_token %}
+    <button type="submit" class="nav-link nav-logout">
+      <svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg><span>Log out</span>
+    </button>
+  </form>
+</aside>
+{% endwith %}

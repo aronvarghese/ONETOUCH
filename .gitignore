@@ -6,3 +6,7 @@ db.sqlite3
 .env
 .idea/
 .vscode/
+
+# Batch 2 temporary files
+onetouch-batch2-files.zip
+BATCH2_INSTALL.txt

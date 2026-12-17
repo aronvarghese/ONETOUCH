@@ -1,0 +1,118 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}{{ drill.name }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/drills.css' %}">{% endblock %}
+{% block page_js %}<script src="{% static 'js/drills.js' %}" defer></script>{% endblock %}
+
+{% block content %}
+<a href="{% url 'drills:library' %}" class="back-link">
+  <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg> Drill Library
+</a>
+
+<section class="page-head">
+  <div>
+    <h1>{{ drill.name }}</h1>
+    <p class="page-sub">{{ drill.short_description }}</p>
+  </div>
+  <span class="drill-tag drill-tag-static">{{ drill.category.name }}</span>
+</section>
+
+<div class="detail-grid">
+  <div class="detail-main">
+    <div class="video-card">
+      {% if drill.youtube_id %}
+      <div class="video-frame">
+        <iframe src="https://www.youtube-nocookie.com/embed/{{ drill.youtube_id }}?rel=0"
+                title="{{ drill.name }} demonstration video"
+                loading="lazy" allowfullscreen
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+      {% else %}
+      <div class="video-frame video-missing">
+        <img src="{{ drill.thumb_url }}" alt="{{ drill.name }} drill">
+        <p>Demonstration video coming soon.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="card tabs" data-tabs>
+      <div class="tab-list" role="tablist" aria-label="Drill information">
+        <button type="button" class="tab is-active" role="tab" id="tab-instructions" aria-controls="panel-instructions" aria-selected="true">Instructions</button>
+        <button type="button" class="tab" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false" tabindex="-1">About</button>
+        <button type="button" class="tab" role="tab" id="tab-safety" aria-controls="panel-safety" aria-selected="false" tabindex="-1">Safety</button>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-instructions" aria-labelledby="tab-instructions">
+        <h2 class="panel-title">Instructions</h2>
+        {% if drill.instruction_steps %}
+        <ol class="steps">
+          {% for step in drill.instruction_steps %}<li>{{ step }}</li>{% endfor %}
+        </ol>
+        {% else %}<p class="muted">Instructions haven't been added for this drill yet.</p>{% endif %}
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-about" aria-labelledby="tab-about">
+        <h2 class="panel-title">About this drill</h2>
+        <p>{{ drill.description|default:drill.short_description|linebreaksbr }}</p>
+        {% if drill.difficulty_note %}<p class="muted">{{ drill.difficulty_note }}</p>{% endif %}
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-safety" aria-labelledby="tab-safety">
+        <h2 class="panel-title">Safety</h2>
+        <p class="safety-note"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+          <span>{{ drill.safety_notes|default:"Warm up first, keep water nearby, and stop if you feel pain."|linebreaksbr }}</span></p>
+      </div>
+    </div>
+  </div>
+
+  <aside class="detail-side">
+    <section class="card" aria-labelledby="details-title">
+      <h2 id="details-title" class="side-title">Details</h2>
+      <dl class="detail-list">
+        <div><dt>Duration</dt><dd>{{ drill.duration_minutes }} min</dd></div>
+        <div>
+          <dt>Difficulty</dt>
+          <dd class="difficulty">
+            <span class="dots" aria-hidden="true">{% for on in drill.difficulty_dots %}<i class="dot{% if on %} on{% endif %}"></i>{% endfor %}</span>
+            {{ drill.get_difficulty_display }}
+          </dd>
+        </div>
+        <div><dt>Focus</dt><dd>{{ drill.category.name }}</dd></div>
+        {% if drill.volume_text %}<div><dt>Sets / reps</dt><dd>{{ drill.volume_text }}</dd></div>{% endif %}
+        <div>
+          <dt>Equipment</dt>
+          <dd>
+            {% if drill.equipment_list %}
+            <ul class="equip-list">{% for item in drill.equipment_list %}<li>{{ item }}</li>{% endfor %}</ul>
+            {% else %}None needed{% endif %}
+          </dd>
+        </div>
+      </dl>
+
+      <form method="post" action="{% url 'training:add_drill' %}" class="add-form">
+        {% csrf_token %}
+        <input type="hidden" name="drill" value="{{ drill.pk }}">
+        <label for="add-session" class="add-label">Add to a session</label>
+        <select id="add-session" name="session">
+          <option value="new">New session</option>
+          {% for s in sessions %}
+          <option value="{{ s.pk }}">{{ s.name }}{% if s.status == 'draft' %} (draft){% endif %}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary btn-block">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Add to Session
+        </button>
+      </form>
+
+      <form method="post" action="{% url 'drills:favourite' drill.slug %}" data-favourite-form>
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline btn-block fav-wide{% if drill.is_favourite %} is-fav{% endif %}" aria-pressed="{% if drill.is_favourite %}true{% else %}false{% endif %}">
+          <svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>
+          <span data-fav-label data-text-on="Saved to favourites" data-text-off="Save to favourites">{% if drill.is_favourite %}Saved to favourites{% else %}Save to favourites{% endif %}</span>
+        </button>
+      </form>
+    </section>
+  </aside>
+</div>
+{% endblock %}

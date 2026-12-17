@@ -1,0 +1,29 @@
+{% comment %}
+One drill card for the library grid. Expects `drill` annotated with is_favourite, and `next` (return URL).
+{% endcomment %}<article class="drill-card">
+  <div class="drill-thumb">
+    <img src="{{ drill.thumb_url }}" alt="{{ drill.name }} drill" loading="lazy" width="320" height="200">
+    <span class="drill-tag">{{ drill.category.name }}</span>
+    <form method="post" action="{% url 'drills:favourite' drill.slug %}" class="fav-form" data-favourite-form>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="fav-btn{% if drill.is_favourite %} is-fav{% endif %}" aria-pressed="{% if drill.is_favourite %}true{% else %}false{% endif %}"
+              data-label-on="Remove {{ drill.name }} from favourites" data-label-off="Add {{ drill.name }} to favourites"
+              aria-label="{% if drill.is_favourite %}Remove {{ drill.name }} from favourites{% else %}Add {{ drill.name }} to favourites{% endif %}">
+        <svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>
+      </button>
+    </form>
+  </div>
+  <div class="drill-body">
+    <h3><a href="{{ drill.get_absolute_url }}" class="drill-link">{{ drill.name }}</a></h3>
+    <p class="drill-desc">{{ drill.short_description }}</p>
+    <ul class="drill-meta">
+      <li><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> {{ drill.duration_minutes }} min</li>
+      <li class="difficulty" title="{{ drill.difficulty_note }}">
+        <span class="dots" aria-hidden="true">{% for on in drill.difficulty_dots %}<i class="dot{% if on %} on{% endif %}"></i>{% endfor %}</span>
+        {{ drill.get_difficulty_display }}
+      </li>
+    </ul>
+    {% if drill.equipment %}<p class="drill-equip"><svg class="icon" aria-hidden="true"><use href="#i-cone"/></svg> {{ drill.equipment }}</p>{% endif %}
+  </div>
+</article>

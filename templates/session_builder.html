@@ -1,0 +1,189 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}Session Builder{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/drills.css' %}"><link rel="stylesheet" href="{% static 'css/training.css' %}">{% endblock %}
+{% block page_js %}<script src="{% static 'js/training.js' %}" defer></script>{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Session Builder</h1>
+    <p class="page-sub">
+      {% if session %}Editing &ldquo;{{ session.name }}&rdquo;. Change anything, then save.{% else %}Create a custom training session.{% endif %}
+    </p>
+  </div>
+  {% if session %}
+  <div class="head-actions">
+    <a href="{% url 'training:builder' %}" class="btn btn-outline btn-sm"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> New session</a>
+  </div>
+  {% endif %}
+</section>
+
+{% if draft %}
+<div class="draft-banner" role="status">
+  <div>
+    <strong>You have an unfinished draft:</strong> {{ draft.name }}
+    <span class="muted">({{ draft.drill_count }} drill{{ draft.drill_count|pluralize }})</span>
+  </div>
+  <div class="draft-actions">
+    <a href="{% url 'training:edit' draft.pk %}" class="btn btn-primary btn-sm">Resume draft</a>
+    <form method="post" action="{% url 'training:delete' draft.pk %}" data-confirm="Discard this draft? This can't be undone.">
+      {% csrf_token %}<button type="submit" class="btn btn-outline btn-sm">Discard</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<noscript><div class="alert alert-error">The session builder needs JavaScript. Please enable it to build a session.</div></noscript>
+
+<div class="builder" data-builder>
+  <ol class="stepper" aria-label="Session steps">
+    <li><button type="button" class="step is-current" data-step-btn="1"><span class="step-num">1</span> Select Drills</button></li>
+    <li><button type="button" class="step" data-step-btn="2"><span class="step-num">2</span> Arrange</button></li>
+    <li><button type="button" class="step" data-step-btn="3"><span class="step-num">3</span> Save</button></li>
+  </ol>
+
+  <p class="sr-only" data-live aria-live="polite"></p>
+
+  {# ---------- Step 1: select ---------- #}
+  <section class="step-panel" data-step="1" aria-labelledby="step1-title">
+    <div class="card">
+      <h2 id="step1-title" class="panel-heading">Select drills</h2>
+      <p class="muted">Add as many drills as you like, up to <span data-max-drills>20</span>. You can add the same drill more than once.</p>
+
+      <div class="builder-search">
+        <label class="sr-only" for="builder-search">Search drills</label>
+        <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="builder-search" type="search" data-search placeholder="Search drills by name" autocomplete="off" maxlength="80">
+      </div>
+
+      <div class="chips chips-tight" role="group" aria-label="Filter by skill category">
+        <button type="button" class="chip is-active" data-cat-chip="" aria-pressed="true">All</button>
+        {% for c in categories %}<button type="button" class="chip" data-cat-chip="{{ c.slug }}" aria-pressed="false">{{ c.name }}</button>{% endfor %}
+      </div>
+
+      <ul class="pick-list" data-catalog-list></ul>
+      <p class="empty-inline" data-catalog-empty hidden>No drills match. Try another name or category.</p>
+    </div>
+  </section>
+
+  {# ---------- Step 2: arrange ---------- #}
+  <section class="step-panel" data-step="2" hidden aria-labelledby="step2-title">
+    <div class="arrange-grid">
+      <div class="card">
+        <div class="card-head">
+          <h2 id="step2-title" class="panel-heading">Your session</h2>
+          <div class="card-tools">
+            <button type="button" class="btn btn-outline btn-sm" data-suggest>
+              <svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg> Suggest an order
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" data-undo hidden>
+              <svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg> Undo
+            </button>
+          </div>
+        </div>
+        <p class="muted">Drag the handle or use the arrows to reorder. The order is always yours to change.</p>
+        <ol class="arrange-list" data-arrange-list></ol>
+        <div class="empty" data-arrange-empty>
+          <p>No drills yet.</p>
+          <button type="button" class="btn btn-outline btn-sm" data-goto="1">Select drills</button>
+        </div>
+      </div>
+
+      <div class="card workload">
+        <h2 class="panel-heading">Workload</h2>
+        <div class="preset-group" role="radiogroup" aria-label="Workload">
+          <label class="preset"><input type="radio" name="workload" value="light" data-preset-input><span><strong>Light</strong><small>Shorter drills, longer breaks</small></span></label>
+          <label class="preset"><input type="radio" name="workload" value="standard" data-preset-input><span><strong>Standard</strong><small>Each drill at its suggested time</small></span></label>
+          <label class="preset"><input type="radio" name="workload" value="challenging" data-preset-input><span><strong>Challenging</strong><small>Longer drills, shorter breaks</small></span></label>
+          <label class="preset"><input type="radio" name="workload" value="custom" data-preset-input><span><strong>Custom</strong><small>Set your own</small></span></label>
+        </div>
+
+        <div class="sliders">
+          <div class="slider">
+            <label for="scale-range">Drill time <output data-scale-out></output></label>
+            <input type="range" id="scale-range" data-scale step="5">
+          </div>
+          <div class="slider">
+            <label for="rest-range">Rest between drills <output data-rest-out></output></label>
+            <input type="range" id="rest-range" data-rest step="5">
+          </div>
+        </div>
+
+        <div class="estimate">
+          <span class="estimate-value">&asymp; <span data-estimate>0</span> min</span>
+          <span class="muted" data-breakdown></span>
+        </div>
+
+        <div class="guidance" aria-live="polite">
+          <p data-guidance></p>
+          <ul class="warnings" data-warnings></ul>
+        </div>
+        <p class="safety-note"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span data-general-safety></span></p>
+      </div>
+    </div>
+  </section>
+
+  {# ---------- Step 3: save ---------- #}
+  <section class="step-panel" data-step="3" hidden aria-labelledby="step3-title">
+    <div class="card save-card">
+      <h2 id="step3-title" class="panel-heading">Name and save</h2>
+      <div class="field">
+        <label for="session-name" class="field-label">Session name</label>
+        <div class="input-wrap"><input type="text" id="session-name" data-name maxlength="80" placeholder="e.g. Ball Control Routine" autocomplete="off"></div>
+      </div>
+
+      <dl class="review" data-review></dl>
+
+      <p class="alert alert-error" data-save-error role="alert" hidden></p>
+      <button type="button" class="btn btn-primary btn-block" data-save>Save Session</button>
+      <p class="muted save-status" data-save-status aria-live="polite"></p>
+    </div>
+  </section>
+
+  {# ---------- Action bar ---------- #}
+  <div class="builder-bar">
+    <div class="bar-summary" aria-live="polite">
+      <strong data-sum-count>0 drills</strong>
+      <span>&asymp; <span data-sum-minutes>0</span> min</span>
+    </div>
+    <div class="bar-actions">
+      <button type="button" class="btn btn-outline" data-back hidden>Back</button>
+      <button type="button" class="btn btn-primary" data-next>Next: Arrange Session</button>
+    </div>
+  </div>
+</div>
+
+{% if not session %}
+<section class="saved-section" aria-labelledby="saved-title">
+  <div class="card-head"><h2 id="saved-title">Your saved sessions</h2></div>
+  {% if saved_sessions %}
+  <ul class="saved-grid">
+    {% for s in saved_sessions %}
+    <li class="saved-card">
+      <div class="saved-main">
+        <h3>{{ s.name }}</h3>
+        <p class="muted">{{ s.drill_count }} drill{{ s.drill_count|pluralize }} &middot; {{ s.estimated_minutes }} min &middot; {{ s.workload_label }}</p>
+        <p class="muted small">Updated {{ s.updated_at|date:"j M Y" }}</p>
+      </div>
+      <div class="saved-actions">
+        <a href="{% url 'training:edit' s.pk %}" class="btn btn-outline btn-sm"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg> Edit</a>
+        <form method="post" action="{% url 'training:duplicate' s.pk %}">{% csrf_token %}
+          <button type="submit" class="btn btn-outline btn-sm"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> Duplicate</button>
+        </form>
+        <form method="post" action="{% url 'training:delete' s.pk %}" data-confirm="Delete &ldquo;{{ s.name }}&rdquo;? This can't be undone.">{% csrf_token %}
+          <button type="submit" class="btn btn-outline btn-sm btn-danger" aria-label="Delete {{ s.name }}"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty"><p>No saved sessions yet.</p><p class="empty-hint">Build one above and it will be saved here, ready to reuse.</p></div>
+  {% endif %}
+</section>
+{% endif %}
+
+{{ catalog|json_script:"builder-catalog" }}
+{{ config|json_script:"builder-config" }}
+{% endblock %}

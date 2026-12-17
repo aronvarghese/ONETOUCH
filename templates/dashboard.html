@@ -1,0 +1,158 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>{{ greeting }}, {{ first_name }} <span aria-hidden="true">👋</span></h1>
+    <p class="page-sub">Ready to train today?</p>
+  </div>
+  <div class="head-actions">
+    <a href="{% url 'drills:library' %}" class="btn btn-outline">
+      <svg class="icon" aria-hidden="true"><use href="#i-ball"/></svg> Browse Drills
+    </a>
+    <a href="{% url 'training:builder' %}" class="btn btn-primary">
+      <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> New Session
+    </a>
+  </div>
+</section>
+
+<section class="stat-grid" aria-label="Your training over the last four weeks">
+  <div class="stat">
+    <span class="stat-value">{{ stats.training_days }}</span>
+    <span class="stat-label">Training Days</span>
+  </div>
+  <div class="stat">
+    <span class="stat-value">{{ stats.sessions }}</span>
+    <span class="stat-label">Sessions</span>
+  </div>
+  <div class="stat">
+    <span class="stat-value">{{ stats.minutes }}</span>
+    <span class="stat-label">Total Minutes</span>
+  </div>
+  <div class="stat">
+    <span class="stat-value">{{ stats.consistency }}%</span>
+    <span class="stat-label">Consistency</span>
+  </div>
+</section>
+<p class="stat-note">Last 4 weeks. Consistency is the share of those weeks you trained at least once ({{ stats.active_weeks }} of 4).</p>
+
+<div class="dash-grid">
+  <div class="dash-col">
+    <section class="card" aria-labelledby="week-title">
+      <div class="card-head">
+        <h2 id="week-title">This Week</h2>
+        <span class="card-meta">{{ week_total }} min</span>
+      </div>
+      <ul class="week-chart" role="list">
+        {% for day in week %}
+        <li class="week-day{% if day.is_today %} is-today{% endif %}">
+          <span class="week-value">{% if day.minutes %}{{ day.minutes }}{% else %}<span class="sr-only">0</span>{% endif %}</span>
+          <span class="week-bar-track"><span class="week-bar" style="height: {{ day.height }}%"></span></span>
+          <span class="week-label">{{ day.label }}{% if day.is_today %}<span class="sr-only"> (today)</span>{% endif %}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% if not week_total %}
+      <p class="empty-inline">No training logged this week yet. Your minutes will appear here once you complete a session.</p>
+      {% endif %}
+    </section>
+
+    <section class="card" aria-labelledby="recent-title">
+      <div class="card-head">
+        <h2 id="recent-title">Recently Completed</h2>
+      </div>
+      {% if recent_runs %}
+      <ul class="row-list">
+        {% for run in recent_runs %}
+        <li class="row">
+          <span class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+          <span class="row-main">
+            <span class="row-title">{{ run.session_name }}</span>
+            <span class="row-sub">{{ run.completed_at|date:"D j M, g:i A" }}</span>
+          </span>
+          <span class="row-end">{{ run.minutes }} min<small>{{ run.drills_completed }}/{{ run.drills_total }} drills</small></span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty">
+        <p>No completed sessions yet.</p>
+        <p class="empty-hint">Build a session, train, and it will show up here.</p>
+        <a href="{% url 'training:builder' %}" class="btn btn-outline btn-sm">Create a session</a>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="dash-col">
+    <section class="card card-accent" aria-labelledby="continue-title">
+      <div class="card-head"><h2 id="continue-title">Continue Training</h2></div>
+      {% if continue_session %}
+      <a href="{% url 'training:edit' continue_session.pk %}" class="continue">
+        <span class="continue-text">
+          <span class="continue-name">{{ continue_session.name }}</span>
+          <span class="continue-meta">{{ continue_session.drill_count }} drill{{ continue_session.drill_count|pluralize }} &middot; {{ continue_session.estimated_minutes }} min</span>
+        </span>
+        <span class="round-btn" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
+        <span class="sr-only">Open this session in the builder</span>
+      </a>
+      {% else %}
+      <div class="empty">
+        <p>You haven't saved a session yet.</p>
+        <a href="{% url 'training:builder' %}" class="btn btn-primary btn-sm">Build your first session</a>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="card" aria-labelledby="upcoming-title">
+      <div class="card-head"><h2 id="upcoming-title">Upcoming Sessions</h2></div>
+      {% if upcoming %}
+      <ul class="row-list">
+        {% for plan in upcoming %}
+        <li class="row">
+          <span class="date-tile"><strong>{{ plan.scheduled_for|date:"j" }}</strong><small>{{ plan.scheduled_for|date:"M" }}</small></span>
+          <span class="row-main">
+            <span class="row-title">{{ plan.session.name }}</span>
+            <span class="row-sub">{{ plan.scheduled_for|date:"l" }}{% if plan.start_time %} &middot; {{ plan.start_time|time:"g:i A" }}{% endif %}</span>
+          </span>
+          <span class="row-end">{{ plan.session.estimated_minutes }} min</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty">
+        <p>Nothing scheduled.</p>
+        <p class="empty-hint">Planning sessions on a calendar arrives in a later update.</p>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="card" aria-labelledby="fav-title">
+      <div class="card-head">
+        <h2 id="fav-title">Favourite Drills</h2>
+        <a href="{% url 'drills:library' %}" class="card-link">Browse all</a>
+      </div>
+      {% if favourites %}
+      <ul class="mini-grid">
+        {% for fav in favourites %}
+        <li>
+          <a href="{{ fav.drill.get_absolute_url }}" class="mini-drill">
+            <img src="{{ fav.drill.thumb_url }}" alt="{{ fav.drill.name }} drill" loading="lazy">
+            <span>{{ fav.drill.name }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty">
+        <p>No favourites yet.</p>
+        <p class="empty-hint">Tap the heart on any drill to keep it here.</p>
+        <a href="{% url 'drills:library' %}" class="btn btn-outline btn-sm">Open the drill library</a>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
